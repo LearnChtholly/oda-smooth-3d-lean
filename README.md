@@ -2,6 +2,11 @@
 
 A **100% self-contained, zero-external-axiom** Lean 4 formalization proving the equal-normal-fan (ample–ample) case of Oda's multiplication question in dimensions 2 and 3.
 
+## Papers
+
+- **Main paper (formalized here)**: Ziyang Zhou, *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* ([PDF](paper/Lattice_points_in_Minkowski_sums_of_smooth_3d_polytopes.pdf))
+- **Related note**: Ziyang Zhou, *The discrete surface area conjecture via symmetric rounding* ([PDF](paper/Discrete_surface_area_conjecture_via_symmetric_rounding.pdf))
+
 ## Main Results
 
 All theorems are proved in the `OdaSelf` namespace using **only** Lean's standard axioms (`[propext, Classical.choice, Quot.sound]`), with no `sorry`, `admit`, `axiom`, `native_decide`, or external classification results:
