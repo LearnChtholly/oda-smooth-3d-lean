@@ -9,7 +9,7 @@ A **100% self-contained, zero-external-axiom** Lean 4 formalization of *Lattice 
 
 ## Papers
 
-- **Main paper**: Ziyang Zhou, *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* ([PDF](paper/Lattice_points_in_Minkowski_sums_of_smooth_3d_polytopes.pdf))
+- **Main paper (7-page version matching `CommonFan`)**: Ziyang Zhou, *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* ([PDF](paper/Lattice_points_in_Minkowski_sums_of_smooth_3d_polytopes.pdf))
 - **Related note**: Ziyang Zhou, *The discrete surface area conjecture via symmetric rounding* ([PDF](paper/Discrete_surface_area_conjecture_via_symmetric_rounding.pdf))
 
 ## Theorem Index (`CommonFan`, v2.0)
