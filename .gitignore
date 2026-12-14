@@ -1,6 +1,4 @@
-/.lake/
-*.log
+.lake/
 *.err
+*.log
 lp.txt
-.DS_Store
-Thumbs.db

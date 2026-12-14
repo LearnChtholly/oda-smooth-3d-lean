@@ -1,6 +1,6 @@
-import OdaSelf.Corners
+import CommonFan.Corners
 noncomputable section
-namespace OdaSelf
+namespace CommonFan
 abbrev Z := Fin 3 → ℤ
 variable {F : SmoothFan}
 
@@ -135,4 +135,4 @@ lemma section_mem (L : SmoothPolytope F) {x A : ℤ}
   exact tri_bound hy ht hs u v w
 
 end Chart
-end OdaSelf
+end CommonFan

@@ -1,17 +1,17 @@
 /-
-  OdaSelf/LinkFan.lean
+  CommonFan/LinkFan.lean
   Constructs the smooth 2D link fan `linkFan` at any ray `i0` of a complete smooth 3D fan `F`
   (including its 2D wall adjacency `adj`), lifts smooth height-`k` polygon sections, and proves
   both `depth_zero_split` and `parallel_ends_split` from the self-contained 2D theorem `oda_2d_smooth`.
 -/
-import OdaSelf.Polygon2D
-import OdaSelf.Corners
+import CommonFan.Polygon2D
+import CommonFan.Corners
 
 noncomputable section
 
 open scoped BigOperators Matrix
 
-namespace OdaSelf
+namespace CommonFan
 
 private def otherTwo (j : Fin 3) : Fin 3 × Fin 3 :=
   match j with
@@ -689,4 +689,4 @@ theorem parallel_ends_split {F : SmoothFan} (P Q : SmoothPolytope F)
     (hstrict_L Q kQ hkQ0 hkQ_le)
     (by dsimp [kQ, X]; ring)
 
-end OdaSelf
+end CommonFan

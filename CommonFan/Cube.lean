@@ -1,6 +1,7 @@
-import OdaSelf.Levels
+import CommonFan.Levels
+import CommonFan.TwoPlanes
 noncomputable section
-namespace OdaSelf
+namespace CommonFan
 variable {F : SmoothFan} {L P Q : SmoothPolytope F} {z : Z}
 
 def Squares (L : SmoothPolytope F) (s : F.ConeIdx) :=
@@ -42,21 +43,12 @@ lemma length_two (C : Chart F) (L : SmoothPolytope F) (i : Fin 3)
   rw [D_add,E_mul,g.unit,g.size] at h
   linarith
 
-lemma cap_wall (g : C.Wall C.k u) (hH : C.H L = 2) (he : E F u (C.e i) = 1)
-    (hp : InP L (L.vertex C.s + (2 : ℤ) • C.e i)) : C.Wall i u := by
-  have hv := InP.vert L (F.adj C.s i) u
-  have hd : D L u (L.vertex C.s) = 2 := (g.size L).trans hH
-  have he' : E F u (F.edgeStep C.s i) = 1 := he
-  rw [L.vertex_adj_eq,D_add,E_mul,hd,he'] at hv
-  have hl : L.edgeLength C.s i = 2 := C.length_two L i hp (by unfold len; linarith)
-  exact C.wall_of_tight i g.fresh (L := L) (by rw [L.vertex_adj_eq,D_add,E_mul,hd,he',hl]; decide) he
-
 lemma obstructed (C : Chart F) (sq : Squares L C.s)
     (reach : ∀ i, Reaches L (C.r i)) (u : F.RayIdx)
     (pos : ∀ i, 1 ≤ E F u (C.e i))
     (peak : ∀ i, E F u (C.e i) ≤ E F u (C.e C.k))
-    (cut : D L u (L.vertex C.s) < E F u (C.e C.k) + E F u (C.e C.a) + E F u (C.e C.b))
-    (hz : InP (P.add Q) z) : Split P Q z := by
+    (cut : D L u (L.vertex C.s) < E F u (C.e C.k) + E F u (C.e C.a) + E F u (C.e C.b)) :
+    TwoPlanes L (C.r C.k) := by
   have sec (p : Z) (hp : InP L p) (hone : D L (C.r C.a) p = 1 ∨ D L (C.r C.b) p = 1) :
       D L (C.r C.k) p ≤ 1 := by
     have hv : 0 ≤ D L u (C.pt L (D L (C.r C.k) p) (D L (C.r C.a) p) (D L (C.r C.b) p)) :=
@@ -104,8 +96,8 @@ lemma obstructed (C : Chart F) (sq : Squares L C.s)
       by rw [C.coords]; exact hp w
     rw [row,g.unit,h1,h2,show D L w (L.vertex C.s) = 2 from (g.size L).trans hH] at hv
     linarith
-  refine simplex (C := C) ⟨cap_wall g hH h1 ?_,cap_wall g hH h2 ?_⟩ g hz
-  · obtain ⟨v,hv⟩ := reach C.a
+  have ha2 : InP L (C.pt L 0 2 0) := by
+    obtain ⟨v,hv⟩ := reach C.a
     change 2 ≤ D L (C.r C.a) (L.vertex v) at hv
     have hp := InP.vert L v
     have := bound _ hp
@@ -114,8 +106,9 @@ lemma obstructed (C : Chart F) (sq : Squares L C.s)
     have he := C.coords L (L.vertex v)
     rw [show D L (C.r C.k) (L.vertex v) = 0 by omega,show D L (C.r C.a) (L.vertex v) = 2 by omega,
       show D L (C.r C.b) (L.vertex v) = 0 by omega] at he
-    simpa [pt] using (show InP L (C.pt L 0 2 0) by rw [he]; exact hp)
-  · obtain ⟨v,hv⟩ := reach C.b
+    rw [he]; exact hp
+  have hb2 : InP L (C.pt L 0 0 2) := by
+    obtain ⟨v,hv⟩ := reach C.b
     change 2 ≤ D L (C.r C.b) (L.vertex v) at hv
     have hp := InP.vert L v
     have := bound _ hp
@@ -124,6 +117,45 @@ lemma obstructed (C : Chart F) (sq : Squares L C.s)
     have he := C.coords L (L.vertex v)
     rw [show D L (C.r C.k) (L.vertex v) = 0 by omega,show D L (C.r C.a) (L.vertex v) = 0 by omega,
       show D L (C.r C.b) (L.vertex v) = 2 by omega] at he
-    simpa [pt] using (show InP L (C.pt L 0 0 2) by rw [he]; exact hp)
+    rw [he]; exact hp
+  have hk2 := C.axis L (x := 2) (by decide) hH.ge
+  refine ⟨2,by decide,fun t => ?_⟩
+  have hp := InP.vert L t
+  have hsum := bound _ hp
+  have hx := hp (C.r C.k)
+  have hy := hp (C.r C.a)
+  have ht := hp (C.r C.b)
+  by_contra! hn
+  have hx1 : D L (C.r C.k) (L.vertex t) = 1 := by omega
+  -- At height one, a putative vertex is a midpoint with 2eₖ.
+  have hm : ∃ q, InP L q ∧ L.vertex t + L.vertex t = C.pt L 2 0 0 + q := by
+    have hpt := C.coords L (L.vertex t)
+    rw [hx1] at hpt
+    rcases (show (D L (C.r C.a) (L.vertex t) = 0 ∧ D L (C.r C.b) (L.vertex t) = 0) ∨
+        (D L (C.r C.a) (L.vertex t) = 1 ∧ D L (C.r C.b) (L.vertex t) = 0) ∨
+        (D L (C.r C.a) (L.vertex t) = 0 ∧ D L (C.r C.b) (L.vertex t) = 1) by omega) with
+      ⟨h,h'⟩|⟨h,h'⟩|⟨h,h'⟩
+    · refine ⟨_,InP.vert L C.s,?_⟩
+      rw [h,h'] at hpt; rw [← hpt]; simp only [pt,zero_smul,one_smul,two_smul]; abel
+    · refine ⟨_,ha2,?_⟩
+      rw [h,h'] at hpt; rw [← hpt]; simp only [pt,zero_smul,one_smul,two_smul]; abel
+    · refine ⟨_,hb2,?_⟩
+      rw [h,h'] at hpt; rw [← hpt]; simp only [pt,zero_smul,one_smul,two_smul]; abel
+  obtain ⟨q,hq,hmid⟩ := hm
+  have tight (j) : D L (F.coneRays t j) (C.pt L 2 0 0) = 0 := by
+    have h := congrArg (intPairing (F.ray (F.coneRays t j))) hmid
+    rw [intPairing_add_right,intPairing_add_right,L.vertex_tight] at h
+    have hu := hq (F.coneRays t j)
+    have hv := hk2 (F.coneRays t j)
+    unfold D at hu hv ⊢; linarith
+  have he := F.expand_in_edgeBasis t (C.pt L 2 0 0 - L.vertex t)
+  have hz (j) : intPairing (F.ray (F.coneRays t j)) (C.pt L 2 0 0) = L.h (F.coneRays t j) :=
+    (sub_eq_zero.mp (tight j)).symm
+  simp [intPairing_sub_right,hz,L.vertex_tight] at he
+  rw [← sub_eq_zero.mp he] at hx1
+  simp only [pt,zero_smul,add_zero,D_add,E_mul] at hx1
+  have hh : E F (C.r C.k) (C.e C.k) = -1 := by simp [E,r,e,F.intPairing_coneRay_edgeStep]
+  rw [hh,show D L (C.r C.k) (L.vertex C.s) = 0 from D_tight _ _ _] at hx1
+  omega
 end Chart
-end OdaSelf
+end CommonFan

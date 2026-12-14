@@ -1,40 +1,24 @@
-/-
-  OdaSelf/Main.lean
-  100% self-contained (zero external axioms!) proof of Oda's conjecture for full-dimensional
-  smooth lattice 3-polytopes sharing the same smooth normal fan:
-
-  1. `oda_equal_smooth_normal_fan`:
-     For any two full-dimensional lattice 3-polytopes `P, Q` with the same smooth normal fan `F`,
-     `(P + Q) ∩ ℤ^3 = (P ∩ ℤ^3) + (Q ∩ ℤ^3)`.
-  2. `oda_equal_smooth_normal_fan_set_eq`:
-     Literal Minkowski sum set-equality `(P + Q) ∩ M = (P ∩ M) + (Q ∩ M)` inside `ℝ^3`.
-  3. `oda_equal_smooth_normal_fan_list` & `cayley_polytope_idp`:
-     Iteration to arbitrary finite sums and the integer decomposition property (IDP) of the
-     Cayley polytope `conv((P × {0}) ∪ (Q × {1}))`.
-
-  Axiom footprint: ONLY Lean's standard axioms `[propext, Classical.choice, Quot.sound]`.
-  (No Ogata 2012, no HNPS 2008!)
--/
-import OdaSelf.Defs
-import OdaSelf.LocalCriterion
-import OdaSelf.BoxCovering
-import OdaSelf.Corners
-import OdaSelf.Shear
-import OdaSelf.Chart
-import OdaSelf.Triangle
-import OdaSelf.Elementary
-import OdaSelf.Roof
-import OdaSelf.Levels
-import OdaSelf.Cube
-import OdaSelf.Polygon2D
-import OdaSelf.LinkFan
-import OdaSelf.Thin
+/- Theorem 1 in dimension three and the finite-sum consequences.
+   TwoPlanes gives Lemma 5, Cube and Shear give Lemmas 6 and 7.
+   WeightedLocal applies the arbitrary-dimensional covering theorem. -/
+import CommonFan.Defs
+import CommonFan.LocalCriterion
+import CommonFan.WeightedLocal
+import CommonFan.Corners
+import CommonFan.Shear
+import CommonFan.Chart
+import CommonFan.Triangle
+import CommonFan.Levels
+import CommonFan.Cube
+import CommonFan.Polygon2D
+import CommonFan.LinkFan
+import CommonFan.TwoPlanes
 
 noncomputable section
 
 open scoped BigOperators Matrix Pointwise
 
-namespace OdaSelf
+namespace CommonFan
 
 private lemma fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
   match i with
@@ -52,8 +36,8 @@ private lemma sum_three_perm {k a b : Fin 3} (hka : k ≠ a) (hkb : k ≠ b) (ha
 private lemma cone_box_or_split {F : SmoothFan} (P Q : SmoothPolytope F) (z : Z)
     (hz : InP (P.add Q) z)
     (hpos : ∀ r : F.RayIdx, 1 ≤ D (P.add Q) r z)
-    (hreachP : ∀ r : F.RayIdx, Reaches P r)
-    (hreachQ : ∀ r : F.RayIdx, Reaches Q r)
+    (hp : ∀ r : F.RayIdx, ¬ TwoPlanes P r)
+    (hq : ∀ r : F.RayIdx, ¬ TwoPlanes Q r)
     (σ : F.ConeIdx) :
     Split P Q z ∨
     ∃ v : Fin 3 → Fin 3 → ℤ,
@@ -61,16 +45,19 @@ private lemma cone_box_or_split {F : SmoothFan} (P Q : SmoothPolytope F) (z : Z)
       (∀ b ∈ latticeBox v, toReal (P.vertex σ) + b ∈ P.toSet) ∧
       (∀ b ∈ latticeBox v, toReal (Q.vertex σ) + b ∈ Q.toSet) ∧
       (∀ j : Fin 3, -intPairing (F.ray (F.coneRays σ j)) (boxDiag v) ≤ D (P.add Q) (F.coneRays σ j) z) := by
-  -- Helper A: an incident non-square corner yields a unit triangle, which either splits directly
-  -- (negative/zero slope or shallow depth) or produces a matching sheared box!
-  have from_not_square : ∀ (L : SmoothPolytope F), ¬ Squares L σ →
+  have hreachP (r) : Reaches P r := by
+    by_contra hn; exact hp r (twoPlanes_of_thin r hn)
+  have hreachQ (r) : Reaches Q r := by
+    by_contra hn; exact hq r (twoPlanes_of_thin r hn)
+  -- Lemma 7 and the shallow triangular sections.
+  have from_not_square : ∀ (L : SmoothPolytope F), (∀ r, Reaches L r) → ¬ Squares L σ →
       Split P Q z ∨
       ∃ v : Fin 3 → Fin 3 → ℤ,
         |(Matrix.of (fun j c => v j c)).det| = 1 ∧
         (∀ b ∈ latticeBox v, toReal (P.vertex σ) + b ∈ P.toSet) ∧
         (∀ b ∈ latticeBox v, toReal (Q.vertex σ) + b ∈ Q.toSet) ∧
         (∀ j : Fin 3, -intPairing (F.ray (F.coneRays σ j)) (boxDiag v) ≤ D (P.add Q) (F.coneRays σ j) z) := by
-    intro L hns
+    intro L hreach hns
     unfold Squares at hns; push Not at hns
     obtain ⟨a, b, hab, hnot⟩ := hns
     obtain ⟨k, hka, hkb⟩ : ∃ k : Fin 3, k ≠ a ∧ k ≠ b := by
@@ -85,26 +72,22 @@ private lemma cone_box_or_split {F : SmoothFan} (P Q : SmoothPolytope F) (z : Z)
     rcases ordinary_corner_or_unit_triangle L σ k a b hka hkb hab with hmem | ⟨hℓa, _, w, hwa, hwb, hw_ne, hw_ea, hw_eb⟩
     · exact (hnot (in_iff.mpr hmem)).elim
     · have htri : C.Triangle w := ⟨⟨hwa, hw_ne, hw_ea⟩, ⟨hwb, hw_ne, hw_eb⟩⟩
-      by_cases hneg : C.slope w < 0
-      · exact Or.inl (htri.negative (L := L) hℓa hneg hz)
-      · by_cases hzero : C.slope w = 0
-        · exact Or.inl (htri.zero (L := L) hℓa hzero hz)
-        · have hsl : 1 ≤ C.slope w := by omega
-          by_cases hsh : D (P.add Q) (C.r C.k) z ≤ 1
-          · exact Or.inl (htri.shallow hz hsh)
-          · have h2 : 2 ≤ D (P.add Q) (C.r C.k) z := by omega
-            obtain ⟨v, hdet, hP, hQ, hdiag⟩ :=
-              matching_box_of_unit_triangle P Q σ k a b hka hkb hab w hwa hwb hw_ne hw_ea hw_eb
-                (hreachP (F.coneRays σ k)) (hreachQ (F.coneRays σ k)) hsl
-            refine Or.inr ⟨v, hdet, hP, hQ, fun j => ?_⟩
-            have hj := hdiag j
-            by_cases hjk : j = k
-            · subst hjk; simp only [ite_true] at hj; exact hj.trans h2
-            · simp only [ite_eq_right hjk] at hj; exact hj.trans (hpos (F.coneRays σ j))
-  -- Helper B: all 2D faces contain `(1,1)` yet `(1,1,1) ∉ L` forces `obstructed` → `Split P Q z`!
-  have from_not_cube : ∀ (L : SmoothPolytope F), Squares L σ → (∀ r, Reaches L r) →
+      have hsl := htri.slope_pos (L := L) hℓa (hreach _)
+      by_cases hsh : D (P.add Q) (C.r C.k) z ≤ 1
+      · exact Or.inl (htri.shallow hz hsh)
+      · have h2 : 2 ≤ D (P.add Q) (C.r C.k) z := by omega
+        obtain ⟨v, hdet, hP, hQ, hdiag⟩ :=
+          matching_box_of_unit_triangle P Q σ k a b hka hkb hab w hwa hwb hw_ne hw_ea hw_eb
+            (hreachP (F.coneRays σ k)) (hreachQ (F.coneRays σ k)) hsl
+        refine Or.inr ⟨v, hdet, hP, hQ, fun j => ?_⟩
+        have hj := hdiag j
+        by_cases hjk : j = k
+        · subst hjk; simp only [ite_true] at hj; exact hj.trans h2
+        · simp only [ite_eq_right hjk] at hj; exact hj.trans (hpos (F.coneRays σ j))
+  -- Lemma 6. A missing cube forces two parallel supporting planes.
+  have from_not_cube : ∀ (L : SmoothPolytope F), (∀ r, ¬ TwoPlanes L r) → Squares L σ → (∀ r, Reaches L r) →
       ¬ InP L (L.vertex σ + F.edgeStep σ 0 + F.edgeStep σ 1 + F.edgeStep σ 2) → Split P Q z := by
-    intro L hsq hreach hnot
+    intro L hplanes hsq hreach hnot
     unfold InP at hnot; push Not at hnot
     obtain ⟨u, hu⟩ := hnot
     have hu_lt : D L u (L.vertex σ) < E F u (F.edgeStep σ 0) + E F u (F.edgeStep σ 1) + E F u (F.edgeStep σ 2) := by
@@ -126,7 +109,7 @@ private lemma cone_box_or_split {F : SmoothFan} (P Q : SmoothPolytope F) (z : Z)
       dsimp [Chart.e]; rw [hCs]
       rw [sum_three_perm C.ka C.kb C.ab (fun i => E F u (F.edgeStep σ i))]
       exact hu_lt
-    exact Chart.obstructed C hsq' (fun i => hreach (C.r i)) u hpos' hpeak hcut hz
+    exact (hplanes _ (Chart.obstructed C hsq' (fun i => hreach (C.r i)) u hpos' hpeak hcut)).elim
   by_cases hsqP : Squares P σ
   · by_cases hsqQ : Squares Q σ
     · by_cases h111P : InP P (P.vertex σ + F.edgeStep σ 0 + F.edgeStep σ 1 + F.edgeStep σ 2)
@@ -150,12 +133,12 @@ private lemma cone_box_or_split {F : SmoothFan} (P Q : SmoothPolytope F) (z : Z)
             simp only [boxDiag, v, Fin.sum_univ_three, intPairing_add_right, F.intPairing_coneRay_edgeStep]
             fin_cases j <;> norm_num
           rw [hdiag]; exact hpos (F.coneRays σ j)
-        · exact Or.inl (from_not_cube Q hsqQ hreachQ h111Q)
-      · exact Or.inl (from_not_cube P hsqP hreachP h111P)
-    · exact from_not_square Q hsqQ
-  · exact from_not_square P hsqP
+        · exact Or.inl (from_not_cube Q hq hsqQ hreachQ h111Q)
+      · exact Or.inl (from_not_cube P hp hsqP hreachP h111P)
+    · exact from_not_square Q hreachQ hsqQ
+  · exact from_not_square P hreachP hsqP
 
-/-- **Main Theorem (Self-Contained, Zero External Axioms)**:
+/-- **Theorem 1 (dimension three)**:
     Let `P, Q ⊂ ℝ^3` be full-dimensional lattice 3-polytopes with the same smooth normal fan `F`.
     Then `(P + Q) ∩ ℤ^3 = (P ∩ ℤ^3) + (Q ∩ ℤ^3)`. -/
 theorem oda_equal_smooth_normal_fan {F : SmoothFan} (P Q : SmoothPolytope F)
@@ -171,9 +154,9 @@ theorem oda_equal_smooth_normal_fan {F : SmoothFan} (P Q : SmoothPolytope F)
     exact depth_zero_split P Q r z hz' hr
   · push Not at h0
     have hpos : ∀ r : F.RayIdx, 1 ≤ D (P.add Q) r z := fun r => by have := hz' r; have := h0 r; omega
-    -- 2. Width-1 facet in `P` or `Q` → simplex, zero-slope prism, or parallel ends!
-    by_cases hreachP : ∀ r : F.RayIdx, Reaches P r
-    · by_cases hreachQ : ∀ r : F.RayIdx, Reaches Q r
+    -- 2. Exclude precisely the two-plane case of Lemma 5.
+    by_cases hplanesP : ∀ r : F.RayIdx, ¬ TwoPlanes P r
+    · by_cases hplanesQ : ∀ r : F.RayIdx, ¬ TwoPlanes Q r
       · -- 3. Every cone either splits directly or supplies a matching unimodular box!
         by_cases hdirect : Split P Q z
         · exact hdirect
@@ -184,7 +167,7 @@ theorem oda_equal_smooth_normal_fan {F : SmoothFan} (P Q : SmoothPolytope F)
                 (∀ b ∈ latticeBox v, toReal (Q.vertex σ) + b ∈ Q.toSet) ∧
                 (∀ j : Fin 3, -intPairing (F.ray (F.coneRays σ j)) (boxDiag v)
                   ≤ D (P.add Q) (F.coneRays σ j) z) := fun σ =>
-            (cone_box_or_split P Q z hz' hpos hreachP hreachQ σ).resolve_left hdirect
+            (cone_box_or_split P Q z hz' hpos hplanesP hplanesQ σ).resolve_left hdirect
           choose v hv_det hv_P hv_Q hv_diag using hall
           have hdepth : ∀ σ (j : Fin 3),
               -pairing (toReal (F.ray (F.coneRays σ j))) (toReal (boxDiag (v σ)))
@@ -195,8 +178,6 @@ theorem oda_equal_smooth_normal_fan {F : SmoothFan} (P Q : SmoothPolytope F)
                 ≤ (D (P.add Q) (F.coneRays σ j) z : ℝ) := by exact_mod_cast hv_diag σ j
             dsimp [D, SmoothPolytope.add] at h1
             push_cast at h1; linarith
-          obtain ⟨lam, hlam0, hlam1, hsub⟩ :=
-            local_criterion_box_average_subset P Q (toReal z) v hv_P hv_Q hdepth
           have hbasis : ∀ σ : F.ConeIdx, (Matrix.of (fun k l => (v σ k l : ℝ))).det ≠ 0 := by
             intro σ hd0
             let M_int : Matrix (Fin 3) (Fin 3) ℤ := Matrix.of (fun k l => v σ k l)
@@ -208,27 +189,30 @@ theorem oda_equal_smooth_normal_fan {F : SmoothFan} (P Q : SmoothPolytope F)
             have hz0 : M_int.det = 0 := by exact_mod_cast hd0
             have h1 : |M_int.det| = 1 := hv_det σ
             rw [hz0] at h1; norm_num at h1
-          let shift : Fin 3 → ℝ := ∑ σ : F.ConeIdx, lam σ • toReal (P.vertex σ)
-          obtain ⟨m, b, hb, hcov⟩ := box_average_covers v hbasis lam hlam0 hlam1 (0 - shift)
-          have hfib := hsub b hb
-          have hpt : (∑ σ : F.ConeIdx, lam σ • (toReal (P.vertex σ) + b σ)) = toReal (-m) := by
-            have hsplit : (∑ σ : F.ConeIdx, lam σ • (toReal (P.vertex σ) + b σ))
-                = shift + ∑ σ : F.ConeIdx, lam σ • b σ := by
-              dsimp [shift]; rw [← Finset.sum_add_distrib]
-              exact Finset.sum_congr rfl fun σ _ => smul_add _ _ _
-            rw [hsplit]; ext k
-            have hk := congrFun hcov k
-            simp only [Pi.add_apply, Pi.sub_apply, Pi.zero_apply, toReal_neg, Pi.neg_apply] at hk ⊢
-            linarith
-          rw [hpt] at hfib
-          refine ⟨-m, z - (-m), in_iff.mpr hfib.1, ?_, by abel⟩
-          rw [in_iff, toReal_sub]; exact hfib.2
-      · push Not at hreachQ
-        obtain ⟨r, hr⟩ := hreachQ
-        exact thin_facet P Q Q z hz' r hr
-    · push Not at hreachP
-      obtain ⟨r, hr⟩ := hreachP
-      exact thin_facet P Q P z hz' r hr
+          have hlocal := weighted_local_criterion P.toSet Q.toSet P.convex_toSet Q.convex_toSet
+            (toReal z) (fun σ => toReal (P.vertex σ)) (fun σ => toReal (Q.vertex σ))
+            (fun σ j => toReal (F.ray (F.coneRays σ j))) F.complete v
+            (fun _ _ => 1) (fun _ _ => zero_le_one) (fun σ => basis_rank _ (hbasis σ))
+            (fun σ b hb => ⟨hv_P σ _ ⟨b,hb,rfl⟩,hv_Q σ _ ⟨b,hb,rfl⟩⟩)
+            (by
+              intro σ j
+              have he : ∑ i, (1 : ℝ) • toReal (v σ i) = toReal (boxDiag (v σ)) := by
+                ext k; simp [toReal,boxDiag,Finset.sum_apply]
+              rw [he,pairing_toReal,pairing_toReal,pairing_toReal,P.vertex_tight,Q.vertex_tight]
+              have hh := hdepth σ j
+              rw [pairing_toReal] at hh
+              exact hh)
+          obtain ⟨m,y,hy,hq,he⟩ := hlocal 0
+          have hy' : y = toReal (-m) := by rw [toReal_neg]; exact eq_neg_of_add_eq_zero_left he
+          rw [hy'] at hy hq
+          refine ⟨-m,z-(-m),in_iff.mpr hy,?_,by abel⟩
+          rw [in_iff,toReal_sub]; exact hq
+      · push Not at hplanesQ
+        obtain ⟨r, hr⟩ := hplanesQ
+        exact two_planes_split P Q Q r hr z hz'
+    · push Not at hplanesP
+      obtain ⟨r, hr⟩ := hplanesP
+      exact two_planes_split P Q P r hr z hz'
 
 /-- Literal set-equality form of the Main Theorem:
     `(P + Q) ∩ M = (P ∩ M) + (Q ∩ M)` inside `M_ℝ = Fin 3 → ℝ`. -/
@@ -332,4 +316,4 @@ theorem cayley_polytope_idp {F : SmoothFan} (P Q : SmoothPolytope F)
     · simp only [bits, ite_eq_right hj, ite_true]
       simpa [Ps, hj] using hpts_mem j
 
-end OdaSelf
+end CommonFan

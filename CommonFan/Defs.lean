@@ -1,6 +1,6 @@
 /-
-  OdaSelf/Defs.lean
-  Core definitions for R160 ("Lattice points in sums of three-polytopes with a common smooth normal fan"):
+  CommonFan/Defs.lean
+  Lattice and common-fan data:
   - Lattice M = Fin 3 → ℤ embedded in M_ℝ = Fin 3 → ℝ, dual N = Fin 3 → ℤ
   - Complete smooth 3D fan Σ (`SmoothFan`) with codimension-1 wall adjacency (`adj`)
   - Explicit unimodular inward edge steps `edgeStep σ j`
@@ -18,7 +18,7 @@ noncomputable section
 
 open scoped BigOperators Pointwise Matrix
 
-namespace OdaSelf
+namespace CommonFan
 
 /-- Embed an integer lattice vector in `ℤ^d` into `ℝ^d`. -/
 def toReal {d : ℕ} (v : Fin d → ℤ) : Fin d → ℝ := fun k => (v k : ℝ)
@@ -366,4 +366,4 @@ def latticeBox {d : ℕ} (v : Fin d → Fin d → ℤ) : Set (Fin d → ℝ) :=
 def boxDiag {d : ℕ} (v : Fin d → Fin d → ℤ) : Fin d → ℤ :=
   ∑ j : Fin d, v j
 
-end OdaSelf
+end CommonFan

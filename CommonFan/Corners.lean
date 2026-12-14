@@ -1,4 +1,4 @@
-import OdaSelf.Defs
+import CommonFan.Defs
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -6,7 +6,7 @@ noncomputable section
 
 open scoped BigOperators Matrix
 
-namespace OdaSelf
+namespace CommonFan
 
 /-! ### Helper lemmas for smooth cones, boxes, and 3-element permutations -/
 
@@ -218,7 +218,7 @@ lemma ordinary_corner_or_unit_triangle {F : SmoothFan} (P : SmoothPolytope F)
       have hpa := hqa_mem (F.coneRays σ a)
       rw [pairing_toReal, intPairing_add_right, intPairing_add_right, intPairing_smul_right,
           P.vertex_tight σ a, F.intPairing_coneRay_edgeStep σ a a,
-          F.intPairing_coneRay_edgeStep σ a b, if_pos rfl, if_neg hab] at hpa
+          F.intPairing_coneRay_edgeStep σ a b, ite_eq_left rfl, ite_eq_right hab] at hpa
       have hz : P.h (F.coneRays σ a) + (ℓ_a - γ_a) * -1 + 0 ≤ P.h (F.coneRays σ a) := by
         exact_mod_cast hpa
       omega
@@ -267,7 +267,7 @@ lemma ordinary_corner_or_unit_triangle {F : SmoothFan} (P : SmoothPolytope F)
       have hpb := hqb_mem (F.coneRays σ b)
       rw [pairing_toReal, intPairing_add_right, intPairing_add_right, intPairing_smul_right,
           P.vertex_tight σ b, F.intPairing_coneRay_edgeStep σ b b,
-          F.intPairing_coneRay_edgeStep σ b a, if_pos rfl, if_neg hab.symm] at hpb
+          F.intPairing_coneRay_edgeStep σ b a, ite_eq_left rfl, ite_eq_right hab.symm] at hpb
       have hz : P.h (F.coneRays σ b) + (ℓ_b - γ_b) * -1 + 0 ≤ P.h (F.coneRays σ b) := by
         exact_mod_cast hpb
       omega
@@ -305,7 +305,7 @@ lemma ordinary_corner_or_unit_triangle {F : SmoothFan} (P : SmoothPolytope F)
     -- Finally, `w_a` is tight at `P.vertex τ_b`, so by `P.vertex_strict`, `w_a` is ALSO a ray of `τ_b`!
     have hwa_in_τb : ∃ m : Fin 3, F.coneRays τ_b m = w_a := by
       by_contra hnot
-      push_neg at hnot
+      push Not at hnot
       have hlt := P.vertex_strict τ_b w_a hnot
       rw [P.vertex_adj_eq σ b, intPairing_add_right, intPairing_smul_right] at hlt
       change intPairing (F.ray w_a) (P.vertex σ) + ℓ_b * γ_a < P.h w_a at hlt
@@ -315,4 +315,4 @@ lemma ordinary_corner_or_unit_triangle {F : SmoothFan} (P : SmoothPolytope F)
     rw [← hℓa_eq]; exact hga_eq
 
 
-end OdaSelf
+end CommonFan

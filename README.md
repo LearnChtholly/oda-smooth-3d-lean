@@ -1,76 +1,46 @@
 # Oda's Conjecture for Smooth Lattice 3-Polytopes with a Common Normal Fan (Lean 4)
 
-A **100% self-contained, zero-external-axiom** Lean 4 formalization proving the equal-normal-fan (ample–ample) case of Oda's multiplication question in dimensions 2 and 3.
+A **100% self-contained, zero-external-axiom** Lean 4 formalization of *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* (dimensions 1, 2, and 3).
+
+> **Chinese documentation**: [README_CN.md](README_CN.md)  
+> **Versions**:
+> - **`v2.0` (`main`, current)** — `CommonFan` namespace: aligned with the 7-page readable paper, adding the arbitrary-dimensional weighted zonotope covering theorem (`weighted_zonotope_covers`), general local criterion (`weighted_local_criterion`), real-height sections (`Sections` / `SectionFans`), unified `TwoPlanes` reduction, 1D case (`oda_interval`), concrete Cayley convex-hull IDP (`cayley_hull_idp`), ordinary dilate IDP (`smooth_polytope_idp`), and monomial-multiplication surjectivity (`monomial_multiplication_surjective`), with a built-in verification script ([`Verify.lean`](Verify.lean)).
+> - **`v1.0` ([branch `v1-odaself`](https://github.com/LearnChtholly/oda-smooth-3d-lean/tree/v1-odaself) / [tag `v1.0`](https://github.com/LearnChtholly/oda-smooth-3d-lean/tree/v1.0))** — `OdaSelf` namespace: earlier self-contained formalization corresponding to the 6-page manuscript.
 
 ## Papers
 
-- **Main paper (formalized here)**: Ziyang Zhou, *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* ([PDF](paper/Lattice_points_in_Minkowski_sums_of_smooth_3d_polytopes.pdf))
+- **Main paper**: Ziyang Zhou, *Lattice points in Minkowski sums of smooth three-dimensional polytopes with a common normal fan* ([PDF](paper/Lattice_points_in_Minkowski_sums_of_smooth_3d_polytopes.pdf))
 - **Related note**: Ziyang Zhou, *The discrete surface area conjecture via symmetric rounding* ([PDF](paper/Discrete_surface_area_conjecture_via_symmetric_rounding.pdf))
 
-## Main Results
+## Theorem Index (`CommonFan`, v2.0)
 
-All theorems are proved in the `OdaSelf` namespace using **only** Lean's standard axioms (`[propext, Classical.choice, Quot.sound]`), with no `sorry`, `admit`, `axiom`, `native_decide`, or external classification results:
+Every theorem below is verified by [`Verify.lean`](Verify.lean) (recorded in [`Axioms.txt`](Axioms.txt)) to depend **only** on Lean's three standard axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, `admit`, `axiom`, `native_decide`, or external classification results:
 
-- **`OdaSelf.oda_2d_smooth`** ([`OdaSelf/Polygon2D.lean`](OdaSelf/Polygon2D.lean)):
-  For any two full-dimensional smooth lattice polygons $A, B \subset \mathbb{R}^2$ sharing a common smooth 2D normal fan $\Gamma$,
-  $$(A + B) \cap \mathbb{Z}^2 = (A \cap \mathbb{Z}^2) + (B \cap \mathbb{Z}^2).$$
-- **`OdaSelf.oda_equal_smooth_normal_fan`** & **`OdaSelf.oda_equal_smooth_normal_fan_set_eq`** ([`OdaSelf/Main.lean`](OdaSelf/Main.lean)):
-  For any two full-dimensional smooth lattice 3-polytopes $P, Q \subset \mathbb{R}^3$ sharing a common smooth 3D normal fan $\Sigma$,
-  $$(P + Q) \cap \mathbb{Z}^3 = (P \cap \mathbb{Z}^3) + (Q \cap \mathbb{Z}^3).$$
-- **`OdaSelf.oda_equal_smooth_normal_fan_list`** ([`OdaSelf/Main.lean`](OdaSelf/Main.lean)):
-  Iteration to any nonempty finite family $P_0, \dots, P_n$ sharing the same smooth normal fan.
-- **`OdaSelf.cayley_polytope_idp`** ([`OdaSelf/Main.lean`](OdaSelf/Main.lean)):
-  The integer decomposition property (IDP) for the Cayley polytope $\operatorname{conv}((P, 0) \cup (Q, 1))$ of any such pair $P, Q$.
-
-## Project Structure
-
-| File | Role |
-|---|---|
-| `OdaSelf/Defs.lean` | Complete smooth 3D fans (`SmoothFan`), smooth lattice 3-polytopes (`SmoothPolytope`), inward edge bases, decomposition fibers, lattice boxes |
-| `OdaSelf/LocalCriterion.lean` | Separation / local box-average subset criterion |
-| `OdaSelf/BoxCovering.lean` | Log-determinant covering lemma (`box_average_covers`) for convexly weighted Minkowski averages of full-dimensional lattice boxes in arbitrary dimension $d$ |
-| `OdaSelf/Corners.lean` | Wall-adjacency transfer (`adj_cone_data`) and ordinary-corner vs. incident unit-triangle dichotomy |
-| `OdaSelf/Shear.lean` | Height-two witnesses and matching sheared unimodular box construction near unit triangular facets |
-| `OdaSelf/Chart.lean` | Corner coordinates, integral interval/triangle allocation helpers |
-| `OdaSelf/Triangle.lean` | Facet walls, unit-triangle sections, shallow ($d_u \le 1$) and parallel-cap splits |
-| `OdaSelf/Elementary.lean` | Simplex and negative-slope triangular facet splits |
-| `OdaSelf/Roof.lean` | Zero-slope triangular prism / roof splits |
-| `OdaSelf/Levels.lean` | Tangency and height-one level bounds (`pair_le_two`) |
-| `OdaSelf/Cube.lean` | Corner unit-cube obstruction analysis (`obstructed`) |
-| `OdaSelf/Polygon2D.lean` | Self-contained 2D smooth fan/polygon formalization and `oda_2d_smooth` via 2D `BoxCovering` |
-| `OdaSelf/LinkFan.lean` | 2D link fan construction (`linkFan`), smooth slice lifting, `depth_zero_split`, and `parallel_ends_split` |
-| `OdaSelf/Thin.lean` | Width-1 facet elimination (`thin_facet`) |
-| `OdaSelf/Main.lean` | Assembly of the main 3D theorem, set-equality form, finite-family iteration, and Cayley IDP |
-| `OdaSelf.lean` | Root import file |
+| Paper | Lean Declaration(s) | Module(s) |
+|---|---|---|
+| Theorem 1 (1D & 2D) | `oda_interval`, `oda_2d_set_eq`, `oda_2d_smooth` | [`LowDimension.lean`](CommonFan/LowDimension.lean), [`Polygon2D.lean`](CommonFan/Polygon2D.lean) |
+| Theorem 1 (3D) | `oda_equal_smooth_normal_fan`, `oda_equal_smooth_normal_fan_set_eq` | [`Main.lean`](CommonFan/Main.lean) |
+| Theorem 2 (rank condition & greedy basis) | `RankCondition`, `RankCondition.greedy` | [`Rank.lean`](CommonFan/Rank.lean) |
+| Determinant lower bound & perturbation | `Zonotope.block`, `Zonotope.approximate` | [`Determinant.lean`](CommonFan/Determinant.lean), [`Perturbation.lean`](CommonFan/Perturbation.lean) |
+| Theorem 2 (arbitrary-dim weighted covering) | `weighted_zonotope_covers` | [`Zonotope.lean`](CommonFan/Zonotope.lean), [`Metric.lean`](CommonFan/Metric.lean) |
+| Weighted averages & box-covering corollary | `rank_average`, `average_covers`, `box_average_covers` | [`BoxCovering.lean`](CommonFan/BoxCovering.lean) |
+| Lemma 3 (arbitrary-dim local criterion) | `weighted_local_criterion` | [`WeightedLocal.lean`](CommonFan/WeightedLocal.lean) |
+| Lemma 4 (section hull & Minkowski sum) | `Sections.slice_hull`, `Sections.slice_add` | [`Sections.lean`](CommonFan/Sections.lean) |
+| Lemma 4 (integral slices & normal cones) | `Sections.integer_slice`, `Sections.normal_eq`, `Sections.normal_subset` | [`SectionFans.lean`](CommonFan/SectionFans.lean) |
+| Lemma 5 (two parallel supporting planes) | `two_planes_split`, `smooth_slab_split`, `parallel_ends_split` | [`TwoPlanes.lean`](CommonFan/TwoPlanes.lean), [`LinkFan.lean`](CommonFan/LinkFan.lean) |
+| Lemma 6 (corner unit cube obstruction) | `pair_le_two`, `Chart.obstructed` | [`Levels.lean`](CommonFan/Levels.lean), [`Cube.lean`](CommonFan/Cube.lean) |
+| Lemma 7 (unit triangular facets & sheared box) | `Chart.Triangle.slope_pos`, `Chart.Triangle.shallow`, `matching_box_of_unit_triangle` | [`Triangle.lean`](CommonFan/Triangle.lean), [`Shear.lean`](CommonFan/Shear.lean) |
+| Corollary 8 (finite families & layered Cayley) | `oda_equal_smooth_normal_fan_list`, `cayley_polytope_idp` | [`Main.lean`](CommonFan/Main.lean) |
+| Corollary 8 (dilate IDP, Cayley hull IDP, monomial map) | `smooth_polytope_idp`, `cayley_hull_idp`, `monomial_multiplication_surjective` | [`Consequences.lean`](CommonFan/Consequences.lean) |
 
 ## Building and Verification
 
-Requires Lean 4 (`leanprover/lean4:v4.36.0`) and Mathlib (`v4.36.0`).
+Requires Lean 4 (`leanprover/lean4:v4.36.0`) and Mathlib (`v4.36.0`, pinned in [`lean-toolchain`](lean-toolchain) and [`lake-manifest.json`](lake-manifest.json)).
 
 ```bash
 lake exe cache get
-lake build OdaSelf
+lake build CommonFan
+lake env lean Verify.lean
 ```
 
-To verify the axiom footprint of all main theorems:
-
-```bash
-lake env lean --stdin <<'EOF'
-import OdaSelf
-#print axioms OdaSelf.oda_2d_smooth
-#print axioms OdaSelf.oda_equal_smooth_normal_fan
-#print axioms OdaSelf.oda_equal_smooth_normal_fan_set_eq
-#print axioms OdaSelf.oda_equal_smooth_normal_fan_list
-#print axioms OdaSelf.cayley_polytope_idp
-EOF
-```
-
-Expected output:
-
-```text
-'OdaSelf.oda_2d_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OdaSelf.oda_equal_smooth_normal_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OdaSelf.oda_equal_smooth_normal_fan_set_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OdaSelf.oda_equal_smooth_normal_fan_list' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OdaSelf.cayley_polytope_idp' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
+`lake env lean Verify.lean` checks `#print axioms` on all 20 headline theorems; expected output matches [`Axioms.txt`](Axioms.txt) (`[propext, Classical.choice, Quot.sound]` for every declaration).

@@ -1,7 +1,7 @@
-import OdaSelf.Chart
-import OdaSelf.Shear
+import CommonFan.Chart
+import CommonFan.Shear
 noncomputable section
-namespace OdaSelf
+namespace CommonFan
 variable {F : SmoothFan} {L P Q : SmoothPolytope F} {z : Z}
 namespace Chart
 variable {C : Chart F}
@@ -104,29 +104,20 @@ lemma Triangle.shallow (h : C.Triangle w) (hz : InP (P.add Q) z)
   · change InP Q (C.pt Q (X-X) _ _)
     rw [sub_self]; exact h.base Q hv hu hs'
 
-/-- A triangle and a parallel cap, including the simplex where the far end collapses. -/
-lemma Triangle.parallel (h : C.Triangle w)
-    (full : ∀ (L : SmoothPolytope F) (x : ℤ), 0 ≤ x → x ≤ C.H L →
-      ∀ y t : ℤ, 0 ≤ y → 0 ≤ t → y+t ≤ C.A L + x*C.slope w → InP L (C.pt L x y t))
-    (height : ∀ (L : SmoothPolytope F) (p : Z), InP L p → D L (C.r C.k) p ≤ C.H L)
-    (hz : InP (P.add Q) z) : Split P Q z := by
-  let X := D (P.add Q) (C.r C.k) z
-  let x := min X (C.H P)
-  have hX : 0 ≤ X := hz _
-  have hi : X ≤ C.H P + C.H Q := (height _ _ hz).trans_eq (C.len_add P Q C.k)
-  have hp : 0 ≤ x := le_min hX (by linarith [C.Hpos P])
-  have hp' : x ≤ C.H P := min_le_right _ _
-  have hq : 0 ≤ X-x := sub_nonneg.mpr (min_le_left _ _)
-  have hq' : X-x ≤ C.H Q := by have := C.Hpos Q; unfold x; omega
-  have hs := h.bound (L := P.add Q) (by rw [C.coords]; exact hz :
-    InP (P.add Q) (C.pt (P.add Q) X (D (P.add Q) (C.r C.a) z) (D (P.add Q) (C.r C.b) z)))
-  rw [show C.A (P.add Q) = C.A P + C.A Q from C.len_add P Q C.a] at hs
-  obtain ⟨y,t,hy,ht,hyt,hv,hu,hs'⟩ := alloc (A := C.A P + x*C.slope w)
-    (B := C.A Q + (X-x)*C.slope w)
-    (by simpa using h.bound (C.axis P hp hp')) (by simpa using h.bound (C.axis Q hq hq'))
-    (hz (C.r C.a)) (hz (C.r C.b)) (by linarith)
-  exact C.splitAt (C.coords _ z) (full P x hp hp' y t hy ht hyt)
-    (full Q (X-x) hq hq' _ _ hv hu hs')
+
+/-- Lemma 7, slope assertion. If b ≤ 0, the y-coordinate has width one. -/
+lemma Triangle.slope_pos (h : C.Triangle w) (ha : C.A L = 1)
+    (hr : Reaches L (C.r C.a)) : 1 ≤ C.slope w := by
+  obtain ⟨s,hs⟩ := hr
+  change 2 ≤ D L (C.r C.a) (L.vertex s) at hs
+  have hp := InP.vert L s
+  have hb := h.bound (L := L) (by rw [C.coords]; exact hp :
+      InP L (C.pt L (D L (C.r C.k) (L.vertex s))
+        (D L (C.r C.a) (L.vertex s)) (D L (C.r C.b) (L.vertex s))))
+  by_contra! hn
+  have hn' : C.slope w ≤ 0 := by omega
+  have := mul_nonpos_of_nonneg_of_nonpos (hp (C.r C.k)) hn'
+  linarith [hp (C.r C.b)]
 
 end Chart
-end OdaSelf
+end CommonFan

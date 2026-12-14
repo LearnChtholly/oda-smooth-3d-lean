@@ -1,12 +1,12 @@
 /-
-  OdaSelf/LocalCriterion.lean
-  Section 1 of R160 ("The statement and the reduction to corners"):
+  CommonFan/LocalCriterion.lean
+  Convex geometry for Lemma 3:
   - Complement symmetry `D_σ - B_σ = B_σ`
   - Completeness + Hahn-Banach separation ⇒ `z ∈ conv {c_σ}`
   - Convexity ⇒ `∑ λ_σ (p_σ + B_σ) ⊆ K_z`
   - Ready to pair with Lemma 2 (`BoxCovering.lean`) ⇒ `K_z + M = M_ℝ` and `K_z ∩ M ≠ ∅`
 -/
-import OdaSelf.Defs
+import CommonFan.Defs
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.LocallyConvex.Separation
 
@@ -14,7 +14,7 @@ noncomputable section
 
 open scoped BigOperators Pointwise
 
-namespace OdaSelf
+namespace CommonFan
 
 /-- Symmetry of a lattice box under reflection through its diagonal: `D - B = B`. -/
 lemma latticeBox_compl {d : ℕ} (v : Fin d → Fin d → ℤ) {b : Fin d → ℝ}
@@ -133,7 +133,7 @@ lemma fiber_nonempty_of_mem_add {F : SmoothFan} (P Q : SmoothPolytope F)
     rw [hsub]
     exact Q.convex_toSet.sum_mem (fun σ _ => hlam0 σ) hlam1 (fun σ _ => Q.vertex_mem σ)
 
-/-- Local criterion (Section 1 of R160):
+/-- Local criterion for unweighted three-dimensional boxes:
     If both `P` and `Q` contain translates of `B_σ` at corresponding vertices `p_σ, q_σ`,
     and `-u(D_σ) ≤ d_u(z)` on the three rays of each maximal cone `σ`, then there exist
     convex weights `λ_σ ≥ 0`, `∑ λ_σ = 1` such that `∑ λ_σ (p_σ + B_σ) ⊆ K_z`. -/
@@ -182,4 +182,4 @@ theorem local_criterion_box_average_subset {F : SmoothFan}
     exact hQconv.sum_mem (fun σ _ => hlam_nonneg σ) hlam_sum
       (fun σ _ => hQbox σ (toReal (boxDiag (v σ)) - b σ) (latticeBox_compl (v σ) (hb σ)))
 
-end OdaSelf
+end CommonFan

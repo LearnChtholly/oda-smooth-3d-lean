@@ -1,12 +1,12 @@
 /-
-  OdaSelf/Polygon2D.lean
-  Self-contained (axiom-free) proof of Oda's conjecture in dimension 2 for two smooth
+  CommonFan/Polygon2D.lean
+  Proof of Oda's conjecture in dimension 2 for two smooth
   lattice polygons sharing the same smooth 2D normal fan `Γ`, via 2D `BoxCovering` (`d = 2`).
 -/
-import OdaSelf.Defs
-import OdaSelf.LocalCriterion
-import OdaSelf.BoxCovering
-import OdaSelf.Chart
+import CommonFan.Defs
+import CommonFan.LocalCriterion
+import CommonFan.BoxCovering
+import CommonFan.Chart
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Analysis.Convex.Combination
@@ -16,7 +16,7 @@ noncomputable section
 
 open scoped BigOperators Matrix Pointwise
 
-namespace OdaSelf
+namespace CommonFan
 
 /-- Unimodular integer inverse of a `2×2` matrix `A` with `|det A| = 1`. -/
 def unimodInv2 (A : Matrix (Fin 2) (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
@@ -580,7 +580,7 @@ private lemma split2d_of_unit_triangle {Γ : SmoothFan2D} (A B L : SmoothPolygon
           hM_tri A hy ht hyt, hM_tri B hv hu hvu, ?_⟩
   rw [hz_eq]; simp only [SmoothPolygon2D.add, sub_smul]; abel
 
-/-- **Self-contained 2D Oda Theorem (zero external axioms)**:
+/-- **Theorem 1 (dimension two)**:
     For any two smooth 2D lattice polygons `A, B` sharing the same smooth 2D normal fan `Γ`,
     `(A + B) ∩ ℤ^2 = (A ∩ ℤ^2) + (B ∩ ℤ^2)`. -/
 theorem oda_2d_smooth {Γ : SmoothFan2D} (A B : SmoothPolygon2D Γ) (z : Fin 2 → ℤ)
@@ -649,4 +649,4 @@ theorem oda_2d_smooth {Γ : SmoothFan2D} (A B : SmoothPolygon2D Γ) (z : Fin 2 �
         refine ⟨-m, z - (-m), in_iff2.mpr hmem.1, ?_, by abel⟩
         rw [in_iff2, toReal_sub]; exact hmem.2
 
-end OdaSelf
+end CommonFan

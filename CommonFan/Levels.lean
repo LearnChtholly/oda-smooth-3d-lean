@@ -1,6 +1,6 @@
-import OdaSelf.Elementary
+import CommonFan.Triangle
 noncomputable section
-namespace OdaSelf
+namespace CommonFan
 variable {F : SmoothFan} {L : SmoothPolytope F} {i j : F.RayIdx}
 
 /-- A linear bound supported at a vertex can be tested on the first edge steps. -/
@@ -47,11 +47,11 @@ lemma pair_le_two (base : ∃ v, D L i (L.vertex v) = 0 ∧ 1 ≤ D L j (L.verte
       have hm : E F (F.coneRays s l) (F.edgeStep s m) = if l = m then -1 else 0 :=
         F.intPairing_coneRay_edgeStep _ _ _
       by_cases hl : l = m
-      · rw [hm,if_pos hl]
-        have hx := one _ (InP.step L s m) (by rw [D_add,h0,hm,if_pos hl]; decide)
+      · rw [hm,ite_eq_left hl]
+        have hx := one _ (InP.step L s m) (by rw [D_add,h0,hm,ite_eq_left hl]; decide)
         rw [D_add] at hx
         unfold A; linarith
-      · rw [if_neg hl] at hm
+      · rw [ite_eq_right hl] at hm
         have hy : F.adj s m ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_univ _,by
           rw [L.vertex_adj_eq,D_add,E_mul,h0,hm]; ring⟩
         have hx := hmax _ hy
@@ -76,4 +76,4 @@ lemma pair_le_two (base : ∃ v, D L i (L.vertex v) = 0 ∧ 1 ≤ D L j (L.verte
   have := bound p hp
   rw [heq] at this; linarith
 
-end OdaSelf
+end CommonFan

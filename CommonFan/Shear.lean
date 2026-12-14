@@ -1,8 +1,8 @@
-import OdaSelf.Corners
+import CommonFan.Corners
 
 noncomputable section
 open scoped BigOperators Matrix
-namespace OdaSelf
+namespace CommonFan
 
 def Reaches {F : SmoothFan} (L : SmoothPolytope F) (r : F.RayIdx) : Prop :=
   ∃ ρ : F.ConeIdx, 2 ≤ L.h r - intPairing (F.ray r) (L.vertex ρ)
@@ -139,7 +139,7 @@ private lemma height_two_witness_at_corner {F : SmoothFan} (L : SmoothPolytope F
       have h0 := hα_nonneg m_cap
       have h1 := hα_nonneg m_left
       have h2 := hα_nonneg m_right
-      by_contra hnot; push_neg at hnot
+      by_contra hnot; push Not at hnot
       nlinarith
     -- Construct witness `q = v + g + (c - 1) • f` from whichever `g ∈ {g_left, g_right}` has `c ≥ 1`!
     rcases hc_some with hcl_pos | hcr_pos
@@ -462,7 +462,7 @@ private lemma det_sheared_perm_abs_one (k u w : Fin 3) (hku : k ≠ u) (hkw : k 
     (iii) if side `u_{σ, b}` (resp. `u_{σ, a}`) reaches height 2 in `L`, then `L` contains
           `(2, 1, 0)` (resp. `(2, 0, 1)`). -/
 lemma factor_props_of_unit_triangle {F : SmoothFan} (L : SmoothPolytope F)
-    
+
     (σ : F.ConeIdx) (k a b : Fin 3) (hka : k ≠ a) (hkb : k ≠ b) (hab : a ≠ b)
     (w_hyp : F.RayIdx)
     (hwa : ∃ m : Fin 3, F.coneRays (F.adj σ a) m = w_hyp)
@@ -573,13 +573,13 @@ lemma factor_props_of_unit_triangle {F : SmoothFan} (L : SmoothPolytope F)
       · have hw0z : w0 = 0 := by linarith
         have hw1z : w1 = 0 := by linarith
         simp [h01z, hw0z, hw1z]
-      · rw [if_neg h01z, smul_add, smul_smul, smul_smul,
+      · rw [ite_eq_right h01z, smul_add, smul_smul, smul_smul,
             mul_div_cancel₀ _ h01z, mul_div_cancel₀ _ h01z]
     rw [← h01]
     refine L.convex_toSet ?_ htri2 (add_nonneg hw0 hw1) hw2 (by dsimp [w0]; ring)
     by_cases h01z : w0 + w1 = 0
-    · rw [if_pos h01z]; exact htri0
-    · rw [if_neg h01z]
+    · rw [ite_eq_left h01z]; exact htri0
+    · rw [ite_eq_right h01z]
       have hpos01 : 0 < w0 + w1 := lt_of_le_of_ne (add_nonneg hw0 hw1) (Ne.symm h01z)
       exact L.convex_toSet htri0 htri1
         (div_nonneg hw0 (le_of_lt hpos01)) (div_nonneg hw1 (le_of_lt hpos01))
@@ -620,18 +620,18 @@ lemma factor_props_of_unit_triangle {F : SmoothFan} (L : SmoothPolytope F)
             = if idx = opp_a then 1 else 0 := by
           intro idx
           rcases fin3_exhaust hopp_mk_a hopp_mb_a hmk_mb_a idx with rfl | rfl | rfl
-          · rw [if_pos rfl, hopp_a_eq]
+          · rw [ite_eq_left rfl, hopp_a_eq]
             have : intPairing (F.ray w_hyp) (-F.edgeStep σ a) = -intPairing (F.ray w_hyp) (F.edgeStep σ a) := by
               simp [intPairing, Finset.sum_neg_distrib]
             rw [this, hw_ea]; norm_num
-          · rw [if_neg hopp_mk_a.symm, hmk_a]
+          · rw [ite_eq_right hopp_mk_a.symm, hmk_a]
             have : intPairing (F.ray (F.coneRays σ k)) (-F.edgeStep σ a) = -intPairing (F.ray (F.coneRays σ k)) (F.edgeStep σ a) := by
               simp [intPairing, Finset.sum_neg_distrib]
-            rw [this, F.intPairing_coneRay_edgeStep σ k a, if_neg hka]; norm_num
-          · rw [if_neg hopp_mb_a.symm, hmb_a]
+            rw [this, F.intPairing_coneRay_edgeStep σ k a, ite_eq_right hka]; norm_num
+          · rw [ite_eq_right hopp_mb_a.symm, hmb_a]
             have : intPairing (F.ray (F.coneRays σ b)) (-F.edgeStep σ a) = -intPairing (F.ray (F.coneRays σ b)) (F.edgeStep σ a) := by
               simp [intPairing, Finset.sum_neg_distrib]
-            rw [this, F.intPairing_coneRay_edgeStep σ b a, if_neg hab.symm]; norm_num
+            rw [this, F.intPairing_coneRay_edgeStep σ b a, ite_eq_right hab.symm]; norm_num
         rw [hexp]; simp [hc]
       rw [L.vertex_adj_eq σ a, hstep_mk_a, hopp_a_eq, hopp_eq']
       ext idx; simp [a_L, b_slope]; ring
@@ -662,18 +662,18 @@ lemma factor_props_of_unit_triangle {F : SmoothFan} (L : SmoothPolytope F)
             = if idx = opp_b then 1 else 0 := by
           intro idx
           rcases fin3_exhaust hopp_mk_b hopp_ma_b hmk_ma_b idx with rfl | rfl | rfl
-          · rw [if_pos rfl, hopp_b_eq]
+          · rw [ite_eq_left rfl, hopp_b_eq]
             have : intPairing (F.ray w_hyp) (-F.edgeStep σ b) = -intPairing (F.ray w_hyp) (F.edgeStep σ b) := by
               simp [intPairing, Finset.sum_neg_distrib]
             rw [this, hw_eb]; norm_num
-          · rw [if_neg hopp_mk_b.symm, hmk_b]
+          · rw [ite_eq_right hopp_mk_b.symm, hmk_b]
             have : intPairing (F.ray (F.coneRays σ k)) (-F.edgeStep σ b) = -intPairing (F.ray (F.coneRays σ k)) (F.edgeStep σ b) := by
               simp [intPairing, Finset.sum_neg_distrib]
-            rw [this, F.intPairing_coneRay_edgeStep σ k b, if_neg hkb]; norm_num
-          · rw [if_neg hopp_ma_b.symm, hma_b]
+            rw [this, F.intPairing_coneRay_edgeStep σ k b, ite_eq_right hkb]; norm_num
+          · rw [ite_eq_right hopp_ma_b.symm, hma_b]
             have : intPairing (F.ray (F.coneRays σ a)) (-F.edgeStep σ b) = -intPairing (F.ray (F.coneRays σ a)) (F.edgeStep σ b) := by
               simp [intPairing, Finset.sum_neg_distrib]
-            rw [this, F.intPairing_coneRay_edgeStep σ a b, if_neg hab]; norm_num
+            rw [this, F.intPairing_coneRay_edgeStep σ a b, ite_eq_right hab]; norm_num
         rw [hexp]; simp [hc]
       rw [L.vertex_adj_eq σ b, hℓb_eq, hstep_mk_b, hopp_b_eq, hopp_eq']
       ext idx; simp [a_L, b_slope]; ring
@@ -961,7 +961,7 @@ lemma factor_props_of_unit_triangle {F : SmoothFan} (L : SmoothPolytope F)
     construct a matching unimodular sheared box in BOTH `P` and `Q` with opposite corner
     coordinates `≤ 2`. -/
 lemma matching_box_of_unit_triangle {F : SmoothFan} (P Q : SmoothPolytope F)
-    
+
     (σ : F.ConeIdx) (k a b : Fin 3) (hka : k ≠ a) (hkb : k ≠ b) (hab : a ≠ b)
     (w_hyp : F.RayIdx)
     (hwa : ∃ m : Fin 3, F.coneRays (F.adj σ a) m = w_hyp)
@@ -1028,7 +1028,7 @@ lemma matching_box_of_unit_triangle {F : SmoothFan} (P Q : SmoothPolytope F)
         dsimp [c_a] at hca_pos; omega
       · dsimp [q]
         rw [intPairing_add_right, ← hm_b, L.vertex_tight (F.adj σ k) m_b,
-            F.intPairing_coneRay_edgeStep (F.adj σ k) m_b m_a, if_neg hab'.symm, add_zero]
+            F.intPairing_coneRay_edgeStep (F.adj σ k) m_b m_a, ite_eq_right hab'.symm, add_zero]
   have h_side_a_of_cb : 1 ≤ c_b → ∀ (L : SmoothPolytope F),
       ∃ w : Fin 3 → ℤ, toReal w ∈ L.toSet ∧
         2 ≤ L.h (F.coneRays σ k) - intPairing (F.ray (F.coneRays σ k)) w ∧
@@ -1065,7 +1065,7 @@ lemma matching_box_of_unit_triangle {F : SmoothFan} (P Q : SmoothPolytope F)
         dsimp [c_b] at hcb_pos; omega
       · dsimp [q]
         rw [intPairing_add_right, ← hm_a, L.vertex_tight (F.adj σ k) m_a,
-            F.intPairing_coneRay_edgeStep (F.adj σ k) m_a m_b, if_neg hab', add_zero]
+            F.intPairing_coneRay_edgeStep (F.adj σ k) m_a m_b, ite_eq_right hab', add_zero]
   -- Helper: given a sheared box `![e_k, e_k + e_u, e_v]` with `{k, u, v} = Fin 3`,
   -- its determinant has `|det| = 1` and its diagonal is `2 e_k + e_u + e_v`!
   have h_sheared_box : ∀ (u w_ax : Fin 3) (hku : k ≠ u) (hkw : k ≠ w_ax) (huw : u ≠ w_ax),
@@ -1191,10 +1191,10 @@ lemma matching_box_of_unit_triangle {F : SmoothFan} (P Q : SmoothPolytope F)
           have : intPairing (F.ray (F.coneRays σ k)) (-F.edgeStep σ k)
               = -intPairing (F.ray (F.coneRays σ k)) (F.edgeStep σ k) := by
             simp [intPairing, Finset.sum_neg_distrib]
-          rw [this, F.intPairing_coneRay_edgeStep σ k k, if_pos rfl]; norm_num
+          rw [this, F.intPairing_coneRay_edgeStep σ k k, ite_eq_left rfl]; norm_num
         have hht_diff : 1 ≤ -intPairing (F.ray (F.coneRays σ k)) (L.vertex ρ_max - v_top) := by
           rw [intPairing_sub_right, hv_eq, intPairing_add_right, L.vertex_tight σ k,
-              F.intPairing_coneRay_edgeStep σ k k, if_pos rfl]; omega
+              F.intPairing_coneRay_edgeStep σ k k, ite_eq_left rfl]; omega
         rw [hexp, intPairing_add_right, intPairing_add_right,
             intPairing_smul_right, intPairing_smul_right, intPairing_smul_right, hf_ht] at hht_diff
         have h0 := hα_nonneg m_cap
@@ -1234,5 +1234,4 @@ lemma matching_box_of_unit_triangle {F : SmoothFan} (P Q : SmoothPolytope F)
         (hP_210 (h_both_b P hP_int))
         (hQ_210 (h_both_b Q hQ_int))
 
-end OdaSelf
-
+end CommonFan
